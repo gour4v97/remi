@@ -1,14 +1,4 @@
-"""Per-stage pipeline latency timer for --bench mode.
-
-Usage:
-    timer = PipelineTimer()
-    timer.mark("key_up")
-    # ... do work ...
-    timer.mark("transcribed")
-    timer.mark("action_done")
-    timer.print_table()     # pretty stdout table
-    timer.log_to_file()     # append JSON line to ~/remi-bench.jsonl
-"""
+"""Per-stage pipeline latency timer for --bench mode."""
 from __future__ import annotations
 
 import json
@@ -83,7 +73,6 @@ class PipelineTimer:
         return result
 
     def total_ms(self) -> float:
-        """Return total elapsed ms across all recorded stages."""
         if not self._marks:
             return 0.0
         return (max(self._marks.values()) - self._t0) * 1000
@@ -103,7 +92,6 @@ class PipelineTimer:
             logger.warning(f"Could not write bench log to {p}: {ex}")
 
     def print_table(self) -> None:
-        """Pretty-print latency table to stdout."""
         summary = self.summary()
         if not summary:
             print("[BENCH] No pipeline stages recorded.")

@@ -1,8 +1,4 @@
-"""Interactive setup wizard and installer for Remi Voice Assistant.
-
-Guides users through system inspection, model downloading, browser configuration,
-and creating one-click desktop launchers. Modeled after OpenJarvis 'jarvis init'.
-"""
+"""Interactive setup wizard: hardware check, model download, launchers."""
 from __future__ import annotations
 
 import os
@@ -25,26 +21,22 @@ from remi.tools import browser
 
 
 def run_setup(non_interactive: bool = False) -> None:
-    """Run interactive or automated setup wizard."""
     click.echo("\n" + "=" * 60)
-    click.echo(f"   🚀 Welcome to {APP_DISPLAY_NAME} (v{APP_VERSION}) Setup Wizard")
+    click.echo(f"   {APP_DISPLAY_NAME} v{APP_VERSION} setup")
     click.echo(f"   Publisher: {APP_PUBLISHER}")
     click.echo("=" * 60 + "\n")
-    click.echo("This wizard will inspect your environment, verify hardware acceleration,")
-    click.echo("download speech recognition models, and configure launch shortcuts.\n")
+    click.echo("Checks hardware, downloads speech models, and creates launch shortcuts.\n")
 
-    # Step 1: Directory Setup
-    click.echo("[1/6] 📁 Initializing configuration directories...")
+    click.echo("[1/6] Configuration directories")
     config.ensure_dirs()
     click.echo(f"  • Config location  : {config.APPDATA}")
     click.echo(f"  • Data & models    : {config.LOCALAPPDATA}")
     click.echo("  ✓ Directories ready.\n")
 
-    # Step 2: Hardware Inspection
-    click.echo("[2/6] 🖥️ Inspecting hardware acceleration...")
+    click.echo("[2/6] Hardware acceleration")
     has_gpu = whisper_cpp.has_nvidia()
     if has_gpu:
-        click.echo("  ✓ NVIDIA GPU detected! Sub-second (~0.3s) CUDA inference available.")
+        click.echo("  ✓ NVIDIA GPU detected; CUDA inference ~0.3s.")
         cuda_ready = whisper_cpp.WHISPER_SERVER_CUDA.exists()
         if not cuda_ready:
             download_cuda = False if non_interactive else click.confirm("  → Would you like to download the whisper.cpp CUDA build (~250 MB)?", default=True)
@@ -54,7 +46,7 @@ def run_setup(non_interactive: bool = False) -> None:
                     whisper_cpp.ensure_cuda()
                     click.echo("  ✓ CUDA build installed successfully.")
                 except Exception as ex:
-                    click.echo(f"  ⚠️ CUDA download failed: {ex}")
+                    click.echo(f"  CUDA download failed: {ex}")
             else:
                 click.echo("  → Staying on CPU mode.")
         else:
@@ -62,8 +54,7 @@ def run_setup(non_interactive: bool = False) -> None:
     else:
         click.echo("  • No NVIDIA GPU detected. Remi will use optimized CPU multithreading.\n")
 
-    # Step 3: Whisper Model Setup
-    click.echo("\n[3/6] 🧠 Speech Recognition Model...")
+    click.echo("\n[3/6] Speech recognition model")
     cfg = config.load(APP_BROWSER_ID)
     current_model = cfg.get("local_model", "large-v3-turbo-q5_0")
     model_path = config.model_path(current_model)
@@ -91,37 +82,34 @@ def run_setup(non_interactive: bool = False) -> None:
                 urllib.request.urlretrieve(url, target_path, reporthook=_prog)
                 click.echo(f"\n  ✓ Model downloaded to {target_path}")
             except Exception as ex:
-                click.echo(f"\n  ⚠️ Model download postponed ({ex}). You can download later via 'remi model download'.")
+                click.echo(f"\n  Model download postponed ({ex}). Download later via 'remi model download'.")
         else:
             click.echo("  → Postponed. Download later with 'remi model download'.")
 
-    # Step 4: Browser Integration
-    click.echo("\n[4/6] 🌐 Checking Browser DevTools integration...")
+    click.echo("\n[4/6] Browser DevTools")
     b_exe = browser.find_browser_exe()
     if b_exe:
         click.echo(f"  ✓ Detected browser executable: {b_exe}")
     else:
-        click.echo("  ⚠️ Microsoft Edge or Google Chrome was not found at standard paths.")
+        click.echo("  Microsoft Edge or Google Chrome was not found at standard paths.")
         click.echo("     Remi will still dictate text and launch search URLs.")
 
-    # Step 5: Local SLM / LLM Detection
-    click.echo("\n[5/6] 🤖 Probing Local Language Models...")
+    click.echo("\n[5/6] Local language models")
     llm = auto_detect_llm()
     if llm:
         click.echo(f"  ✓ Found active local SLM: {llm.__class__.__name__} ({llm.model})")
-        click.echo("     Natural conversational voice intent routing will be enabled!")
+        click.echo("     Conversational voice intent routing enabled.")
     else:
         click.echo("  • No active Ollama / LM Studio server found on localhost.")
         click.echo("     (Optional) Install Ollama or LM Studio anytime for conversational Q&A.")
 
-    # Step 6: Create Launchers & Autostart
-    click.echo("\n[6/6] 🛠️ Generating One-Click Desktop Launchers...")
+    click.echo("\n[6/6] Desktop launchers")
     created_launchers = create_launcher_scripts()
     for l in created_launchers:
         click.echo(f"  ✓ Created launcher: {l}")
 
     click.echo("\n" + "=" * 60)
-    click.echo("   🎉 Remi Suite Setup Complete!")
+    click.echo("   Setup complete.")
     click.echo("=" * 60)
     click.echo("\nQuick Commands:")
     click.echo("  • Start Browser Voice Assistant : remi start      (Hotkey: Ctrl+Alt+B)")
@@ -138,7 +126,6 @@ def create_launcher_scripts(target_dir: Path | None = None) -> list[str]:
 
     results: list[str] = []
 
-    # 1. Remi Browser Launcher (Windows batch)
     remi_bat = scripts_dir / "launch-remi.bat"
     remi_bat_content = f"""@echo off
 :: ===================================================================
@@ -167,7 +154,6 @@ if %errorlevel% neq 0 (
     remi_bat.write_text(remi_bat_content, encoding="utf-8")
     results.append(str(remi_bat))
 
-    # 2. Voice Trans Dictation Launcher (Windows batch)
     dict_bat = scripts_dir / "launch-dictation.bat"
     dict_bat_content = f"""@echo off
 :: ===================================================================
@@ -196,7 +182,6 @@ if %errorlevel% neq 0 (
     dict_bat.write_text(dict_bat_content, encoding="utf-8")
     results.append(str(dict_bat))
 
-    # 3. Setup / Doctor (Windows batch)
     setup_bat = scripts_dir / "setup.bat"
     setup_bat_content = f"""@echo off
 :: ===================================================================

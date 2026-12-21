@@ -157,7 +157,6 @@ class WarmMicCapture:
             self._stream, self._native_rate = _open_stream(self._on_data)
 
     def begin_recording(self) -> None:
-        """Start accumulating audio data into buffer (PTT pressed)."""
         with self._lock:
             self._buf.clear()
             self._recording = True
@@ -176,7 +175,6 @@ class WarmMicCapture:
         return raw
 
     def end_and_read(self) -> bytes:
-        """Stop accumulating and return captured PCM bytes (PTT released)."""
         with self._lock:
             self._recording = False
             raw = bytes(self._buf)
@@ -186,7 +184,6 @@ class WarmMicCapture:
         return raw
 
     def close(self) -> None:
-        """Close the persistent stream — call on application shutdown."""
         with self._stream_lock:
             if self._stream:
                 try:

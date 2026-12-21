@@ -1,4 +1,4 @@
-# 🚀 Getting Started with Remi
+# Getting Started
 
 ## System Requirements
 
@@ -33,7 +33,7 @@ pip install -e ".[dev]"
 
 ## 2. Model Setup
 
-Remi uses quantized GGML models from `whisper.cpp`. The default model is `large-v3-turbo-q5_0` (~574 MB), which offers an optimal balance of transcription accuracy and speed.
+Remi uses quantized GGML models from `whisper.cpp`. The default model is `large-v3-turbo-q5_0` (~574 MB), which balances transcription accuracy and speed.
 
 To view available models and download:
 

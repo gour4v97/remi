@@ -1,6 +1,6 @@
-# 🗣️ Voice Commands & Grammar Reference
+# Voice Commands
 
-Remi supports over 40 browser and desktop actions in English, Hindi, and Hinglish. Commands are parsed locally with zero cloud dependencies.
+Remi supports over 40 browser and desktop actions in English, Hindi, and Hinglish. Commands are parsed locally.
 
 ---
 

@@ -1,11 +1,4 @@
-"""Local SQLite persistent memory and context store for multi-turn voice interaction.
-
-Features:
-- Conversation history tracking with role/content/timestamps.
-- User facts key-value store (e.g. name, preferences, favorite apps).
-- Pronoun / contextual reference resolution ("open that again", "reload it").
-- Built entirely on standard library sqlite3 (zero external dependencies).
-"""
+"""SQLite store for recent turns and user facts."""
 from __future__ import annotations
 
 import json
@@ -108,7 +101,6 @@ class MemoryStore:
         session_id: str = "default",
         metadata: dict[str, Any] | None = None,
     ) -> int:
-        """Record a turn in conversation history."""
         now = datetime.now(timezone.utc).isoformat()
         conn = self._get_conn()
         meta_str = json.dumps(metadata or {})
@@ -166,14 +158,12 @@ class MemoryStore:
             )
 
     def get_fact(self, key: str) -> str | None:
-        """Retrieve stored user fact."""
         conn = self._get_conn()
         cur = conn.execute("SELECT value FROM user_facts WHERE key = ?", (key.lower().strip(),))
         row = cur.fetchone()
         return row["value"] if row else None
 
     def get_all_facts(self) -> dict[str, str]:
-        """Return all user facts as a dictionary."""
         conn = self._get_conn()
         cur = conn.execute("SELECT key, value FROM user_facts ORDER BY key ASC")
         return {r["key"]: r["value"] for r in cur.fetchall()}

@@ -1,4 +1,4 @@
-"""Click-based command line interface for Remi Suite - modeled after OpenJarvis CLI."""
+"""Click CLI for Remi Suite."""
 from __future__ import annotations
 
 import sys
@@ -361,7 +361,6 @@ def cmd_skill_import(manifest_path: Path):
 
 
 def voice_trans():
-    """Standalone entry point for voice-trans console script."""
     cmd_dictation()
 
 

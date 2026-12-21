@@ -1,32 +1,10 @@
-<div align="center">
+# Remi Suite
 
-<img src="assets/logo.svg" alt="Remi Logo" width="160" />
+Local-first voice assistant and dictation for Windows. Control your browser and dictate into any app with your voice, in English, Hindi, and Hinglish. Everything runs locally — your voice never leaves your machine.
 
-# 🎙️ Remi Suite
+[Getting Started](docs/getting-started.md) · [Architecture](docs/architecture.md) · [Voice Commands](docs/commands.md) · [Changelog](CHANGELOG.md)
 
-### *Local-first voice assistant & dictation for Windows*
-
-[![Python](https://img.shields.io/badge/Python-3.11%20%7C%203.12%20%7C%203.13-blue.svg)](https://python.org)
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
-[![Platform](https://img.shields.io/badge/Platform-Windows%2010%20%2F%2011-0078D6.svg)](https://microsoft.com/windows)
-[![Engine](https://img.shields.io/badge/Engine-whisper.cpp%20CUDA-green.svg)](https://github.com/ggerganov/whisper.cpp)
-
-**Control your browser and dictate into any app with your voice, in English, Hindi, and Hinglish.**
-*Everything runs locally — your voice never leaves your machine.*
-
-[Getting Started](docs/getting-started.md) • [Architecture](docs/architecture.md) • [Voice Commands](docs/commands.md) • [Changelog](CHANGELOG.md)
-
-<br/>
-
-<img src="assets/poster.jpg" alt="Remi Background Poster" width="85%" />
-
-<br/>
-
-<img src="assets/hud-demo.svg" alt="Remi HUD and Pipeline Flow" width="85%" />
-
-</div>
-
----
+<img src="assets/hud-demo.svg" alt="Remi HUD and pipeline" width="85%" />
 
 ## What it does
 
@@ -34,15 +12,10 @@ Two voice apps, one shared local engine:
 
 | App | Hotkey | What it does |
 |---|---|---|
-| **Remi Browser** 🌐 | `Ctrl+Alt+B` | Voice-controlled browser — 40+ commands for navigation, tabs, scrolling, clicks, and media, with spoken confirmations |
-| **Voice Trans** 🎙️ | `Ctrl+Alt+Space` | Push-to-talk dictation into whatever app has focus |
+| **Remi Browser** | `Ctrl+Alt+B` | Voice-controlled browser — 40+ commands for navigation, tabs, scrolling, clicks, and media, with spoken confirmations |
+| **Voice Trans** | `Ctrl+Alt+Space` | Push-to-talk dictation into whatever app has focus |
 
-## Highlights
-
-- **Fast**: ~315 ms total turnaround, down from ~1,645 ms (benchmarked on an RTX 4050 laptop). A persistent whisper.cpp server keeps the model warm — ~0.3 s on CUDA, CPU fallback included.
-- **Private by design**: local transcription, local LLM (Ollama / LM Studio / llama.cpp), no cloud, no account.
-- **Remembers context**: SQLite memory across the last 10 turns, so "open that again" just works.
-- **Modern extras**: desktop HUD pill, wake word detection, voice-activity detection, Kokoro Hindi/Hinglish neural TTS, a local REST API (`remi serve`), and modular skills — including a Hinglish morning digest and voice control for Calculator and Notepad.
+Turnaround is ~315 ms, down from ~1,645 ms (benchmarked on an RTX 4050 laptop): a persistent whisper.cpp server keeps the model warm, ~0.3 s on CUDA with CPU fallback. Transcription and the LLM (Ollama / LM Studio / llama.cpp) run locally — no cloud, no account. SQLite memory keeps the last 10 turns, so "open that again" works. There is also a desktop HUD pill, wake word and voice-activity detection, Kokoro Hindi/Hinglish TTS, a local REST API (`remi serve`), and modular skills, including a Hinglish morning digest and voice control for Calculator and Notepad.
 
 ## Quick start
 
@@ -80,7 +53,7 @@ Full list: [docs/commands.md](docs/commands.md)
 
 ## How it's built
 
-Five composable parts — `speech`, `engine`, `tools`, `agents`, `core` — with a registry and event bus holding them together. Details: [docs/architecture.md](docs/architecture.md)
+The code is split into `speech`, `engine`, `tools`, `agents`, and `core` packages under `src/remi/`, with a registry and event bus between them. Details: [docs/architecture.md](docs/architecture.md)
 
 Useful commands: `remi doctor` (system diagnostics), `remi serve` (local REST API), `remi llm` (local model backends), `remi skill` (custom skills), `remi bench` / `remi eval` (benchmarks).
 
@@ -93,7 +66,6 @@ make format        # format code
 make lint          # lint code
 ```
 
-## License & Author
+## License
 
-Created and maintained by **Gaurav Manjhi** (`gour4v97`).  
-Distributed under the **MIT License**. See [LICENSE](LICENSE) for details.
+MIT. See [LICENSE](LICENSE).
